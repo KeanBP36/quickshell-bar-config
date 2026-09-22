@@ -14,38 +14,27 @@ Column {
     property var player: players.length > 0 ? players[0] : null
 
     function updatePlayer() {
-        players = Mpris.players.values
-        player = players.length > 0 ? players[0] : null
+        root.players = Mpris.players.values
+        root.player = root.players.length > 0
+            ? root.players[0]
+            : null
     }
 
     function playPause() {
-        if (!player)
+        if (!root.player)
             return
 
-        if (player.isPlaying)
-            player.pause()
-        else
-            player.play()
+        root.player.togglePlaying()
     }
 
     function previous() {
-        if (player)
-            player.previous()
+        if (root.player && root.player.canGoPrevious)
+            root.player.previous()
     }
 
     function next() {
-        if (player)
-            player.next()
-    }
-
-    function rewind() {
-        if (player && player.canSeek)
-            player.seek(-10)
-    }
-
-    function forward() {
-        if (player && player.canSeek)
-            player.seek(10)
+        if (root.player && root.player.canGoNext)
+            root.player.next()
     }
 
     Component.onCompleted: updatePlayer()
@@ -58,10 +47,7 @@ Column {
         }
     }
 
-    // ─────────────────────────────
     // Header
-    // ─────────────────────────────
-
     Row {
         width: parent.width
         height: 38
@@ -71,27 +57,21 @@ Column {
             width: 38
             height: 38
             radius: 10
-
             color: backMouse.containsMouse
                 ? "#3a3a3a"
                 : "#292929"
 
             Text {
                 anchors.centerIn: parent
-
                 text: "‹"
-
                 color: "#d4d4d4"
-
                 font.pixelSize: 27
             }
 
             MouseArea {
                 id: backMouse
-
                 anchors.fill: parent
                 hoverEnabled: true
-
                 cursorShape: Qt.PointingHandCursor
 
                 onClicked: root.backRequested()
@@ -104,9 +84,7 @@ Column {
 
             Text {
                 text: "Music"
-
                 color: "#d4d4d4"
-
                 font.pixelSize: 19
                 font.bold: true
             }
@@ -117,30 +95,22 @@ Column {
                     : "No player"
 
                 color: "#666666"
-
                 font.pixelSize: 11
             }
         }
     }
 
-    // ─────────────────────────────
     // Album artwork
-    // ─────────────────────────────
-
     Rectangle {
         width: 230
         height: 230
-
         anchors.horizontalCenter: parent.horizontalCenter
-
         radius: 18
         color: "#292929"
-
         clip: true
 
         Image {
             id: artwork
-
             anchors.fill: parent
 
             source: root.player
@@ -148,7 +118,6 @@ Column {
                 : ""
 
             fillMode: Image.PreserveAspectCrop
-
             asynchronous: true
             cache: true
             smooth: true
@@ -160,19 +129,14 @@ Column {
             anchors.centerIn: parent
 
             text: "♫"
-
             color: "#555555"
-
             font.pixelSize: 64
 
             visible: !artwork.visible
         }
     }
 
-    // ─────────────────────────────
     // Track information
-    // ─────────────────────────────
-
     Column {
         width: parent.width
         spacing: 3
@@ -185,12 +149,10 @@ Column {
                 : "Nothing playing"
 
             color: "#d4d4d4"
-
             font.pixelSize: 17
             font.bold: true
 
             horizontalAlignment: Text.AlignHCenter
-
             elide: Text.ElideRight
         }
 
@@ -202,11 +164,9 @@ Column {
                 : ""
 
             color: "#999999"
-
             font.pixelSize: 13
 
             horizontalAlignment: Text.AlignHCenter
-
             elide: Text.ElideRight
         }
 
@@ -218,68 +178,19 @@ Column {
                 : ""
 
             color: "#666666"
-
             font.pixelSize: 11
 
             horizontalAlignment: Text.AlignHCenter
-
             elide: Text.ElideRight
         }
     }
 
-    // ─────────────────────────────
-    // Playback controls
-    // ─────────────────────────────
-
+    // Media controls
     Row {
         anchors.horizontalCenter: parent.horizontalCenter
-
         spacing: 7
 
-        // ─────────────
-        // Rewind
-        // ─────────────
-
-        Rectangle {
-            width: 42
-            height: 42
-            radius: 11
-
-            color: rewindMouse.containsMouse
-                ? "#3a3a3a"
-                : "#292929"
-
-            opacity: root.player ? 1.0 : 0.45
-
-            Text {
-                anchors.centerIn: parent
-
-                text: "↶"
-
-                color: "#d4d4d4"
-
-                font.pixelSize: 21
-            }
-
-            MouseArea {
-                id: rewindMouse
-
-                anchors.fill: parent
-
-                hoverEnabled: true
-
-                enabled: root.player !== null
-
-                cursorShape: Qt.PointingHandCursor
-
-                onClicked: root.rewind()
-            }
-        }
-
-        // ─────────────
         // Previous
-        // ─────────────
-
         Rectangle {
             width: 42
             height: 42
@@ -295,9 +206,7 @@ Column {
                 anchors.centerIn: parent
 
                 text: "⏮"
-
                 color: "#d4d4d4"
-
                 font.pixelSize: 17
             }
 
@@ -305,10 +214,10 @@ Column {
                 id: previousMouse
 
                 anchors.fill: parent
-
                 hoverEnabled: true
 
                 enabled: root.player !== null
+                    && root.player.canGoPrevious
 
                 cursorShape: Qt.PointingHandCursor
 
@@ -316,21 +225,20 @@ Column {
             }
         }
 
-        // ─────────────
-        // Play / Pause
-        // ─────────────
-
+                // Play / Pause
         Rectangle {
-            width: 54
-            height: 54
-
-            radius: 27
+            width: 46
+            height: 46
+            radius: 8
 
             anchors.verticalCenter: parent.verticalCenter
 
             color: playMouse.containsMouse
-                ? "#6aa9df"
-                : "#569cd6"
+                ? "#3a3a3a"
+                : "#292929"
+
+            border.width: 1
+            border.color: "#444444"
 
             opacity: root.player ? 1.0 : 0.45
 
@@ -338,34 +246,27 @@ Column {
                 anchors.centerIn: parent
 
                 text: root.player && root.player.isPlaying
-                    ? "Ⅱ"
-                    : "▶"
+                    ? "󰏤"
+                    : "󰐊"
 
-                color: "#ffffff"
-
-                font.pixelSize: 18
-                font.bold: true
+                color: "#d4d4d4"
+                font.pixelSize: 20
             }
 
             MouseArea {
                 id: playMouse
-
                 anchors.fill: parent
-
                 hoverEnabled: true
-
-                enabled: root.player !== null
-
                 cursorShape: Qt.PointingHandCursor
 
-                onClicked: root.playPause()
+                onClicked: {
+                    if (root.player)
+                        root.player.togglePlaying()
+                }
             }
         }
 
-        // ─────────────
         // Next
-        // ─────────────
-
         Rectangle {
             width: 42
             height: 42
@@ -381,9 +282,7 @@ Column {
                 anchors.centerIn: parent
 
                 text: "⏭"
-
                 color: "#d4d4d4"
-
                 font.pixelSize: 17
             }
 
@@ -391,62 +290,19 @@ Column {
                 id: nextMouse
 
                 anchors.fill: parent
-
                 hoverEnabled: true
 
                 enabled: root.player !== null
+                    && root.player.canGoNext
 
                 cursorShape: Qt.PointingHandCursor
 
                 onClicked: root.next()
             }
         }
-
-        // ─────────────
-        // Forward
-        // ─────────────
-
-        Rectangle {
-            width: 42
-            height: 42
-            radius: 11
-
-            color: forwardMouse.containsMouse
-                ? "#3a3a3a"
-                : "#292929"
-
-            opacity: root.player ? 1.0 : 0.45
-
-            Text {
-                anchors.centerIn: parent
-
-                text: "↷"
-
-                color: "#d4d4d4"
-
-                font.pixelSize: 21
-            }
-
-            MouseArea {
-                id: forwardMouse
-
-                anchors.fill: parent
-
-                hoverEnabled: true
-
-                enabled: root.player !== null
-
-                cursorShape: Qt.PointingHandCursor
-
-                onClicked: root.forward()
-            }
-        }
     }
 
-    // ─────────────────────────────
     // Status
-    // ─────────────────────────────
-
     Text {
         width: parent.width
 
@@ -455,7 +311,6 @@ Column {
             : "Nothing playing"
 
         color: "#666666"
-
         font.pixelSize: 11
 
         horizontalAlignment: Text.AlignHCenter
